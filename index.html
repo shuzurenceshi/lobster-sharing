@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🦞 龙虾共享平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .header h1 { font-size: 36px; margin-bottom: 10px; }
+        .header p { opacity: 0.9; font-size: 16px; }
+        
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .nav button {
+            background: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        .nav button.active, .nav button:hover {
+            background: #FF6B6B;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .lobster-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .lobster-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        .lobster-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .lobster-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+        }
+        
+        .lobster-info {
+            padding: 15px;
+        }
+        
+        .lobster-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .lobster-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .lobster-price {
+            font-size: 24px;
+            color: #FF6B6B;
+            font-weight: bold;
+        }
+        
+        .lobster-stock {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .lobster-description {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .btn {
+            width: 100%;
+            background: #FF6B6B;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn:hover { background: #FF5252; }
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        .btn-secondary:hover { background: #e0e0e0; }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        .stat-card h3 { font-size: 32px; margin-bottom: 10px; }
+        .stat-card p { opacity: 0.9; }
+        
+        .order-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #FF6B6B;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .badge-success { background: #c6f6d5; color: #276749; }
+        .badge-warning { background: #feebc8; color: #c05621; }
+        .badge-danger { background: #fed7d7; color: #c53030; }
+        
+        .hidden { display: none; }
+        
+        .user-info {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 20px;
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .lobster-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🦞 龙虾共享平台</h1>
+            <p>共享龙虾资源，共创美好生活</p>
+            <div class="user-info" id="user-info">
+                欢迎，<span id="username">游客</span> | 余额: ¥<span id="balance">0</span>
+            </div>
+        </div>
+        
+        <div class="nav">
+            <button class="active" onclick="showPage('market')">🛒 龙虾市场</button>
+            <button onclick="showPage('publish')">➕ 发布龙虾</button>
+            <button onclick="showPage('my-lobsters')">🦞 我的龙虾</button>
+            <button onclick="showPage('orders')">📋 订单管理</button>
+            <button onclick="showPage('profile')">👤 个人中心</button>
+        </div>
+        
+        <!-- 龙虾市场 -->
+        <div id="market-page" class="page">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="total-lobsters">0</h3>
+                    <p>在售龙虾</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="total-orders">0</h3>
+                    <p>成功订单</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="total-users">0</h3>
+                    <p>注册用户</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 style="margin-bottom: 20px;">🛒 龙虾市场</h2>
+                <div class="lobster-grid" id="lobster-market"></div>
+            </div>
+        </div>
+        
+        <!-- 发布龙虾 -->
+        <div id="publish-page" class="page hidden">
+            <div class="card">
+                <h2 style="margin-bottom: 20px;">➕ 发布龙虾</h2>
+                <form onsubmit="publishLobster(event)">
+                    <div class="form-group">
+                        <label>龙虾名称 *</label>
+                        <input type="text" id="lobster-name" required placeholder="如：澳洲龙虾">
+                    </div>
+                    <div class="form-group">
+                        <label>规格 *</label>
+                        <select id="lobster-spec">
+                            <option value="small">小号 (200-300g)</option>
+                            <option value="medium">中号 (300-500g)</option>
+                            <option value="large">大号 (500-800g)</option>
+                            <option value="xlarge">特大号 (800g+)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>价格（元/只） *</label>
+                        <input type="number" id="lobster-price" min="1" required placeholder="如：88">
+                    </div>
+                    <div class="form-group">
+                        <label>库存数量 *</label>
+                        <input type="number" id="lobster-stock" min="1" required placeholder="如：10">
+                    </div>
+                    <div class="form-group">
+                        <label>产地</label>
+                        <input type="text" id="lobster-origin" placeholder="如：澳大利亚">
+                    </div>
+                    <div class="form-group">
+                        <label>描述</label>
+                        <textarea id="lobster-description" rows="3" placeholder="龙虾特点、品质说明等"></textarea>
+                    </div>
+                    <button type="submit" class="btn">发布</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 我的龙虾 -->
+        <div id="my-lobsters-page" class="page hidden">
+            <div class="card">
+                <h2 style="margin-bottom: 20px;">🦞 我的龙虾</h2>
+                <div id="my-lobsters-list"></div>
+            </div>
+        </div>
+        
+        <!-- 订单管理 -->
+        <div id="orders-page" class="page hidden">
+            <div class="card">
+                <h2 style="margin-bottom: 20px;">📋 我的订单</h2>
+                <div id="orders-list"></div>
+            </div>
+        </div>
+        
+        <!-- 个人中心 -->
+        <div id="profile-page" class="page hidden">
+            <div class="card">
+                <h2 style="margin-bottom: 20px;">👤 个人中心</h2>
+                <form onsubmit="updateProfile(event)">
+                    <div class="form-group">
+                        <label>用户名</label>
+                        <input type="text" id="profile-username" required>
+                    </div>
+                    <div class="form-group">
+                        <label>余额：¥<span id="profile-balance">0</span></label>
+                        <button type="button" class="btn btn-secondary" onclick="recharge()" style="margin-top: 10px;">充值</button>
+                    </div>
+                    <div class="form-group">
+                        <label>联系电话</label>
+                        <input type="tel" id="profile-phone">
+                    </div>
+                    <div class="form-group">
+                        <label>收货地址</label>
+                        <textarea id="profile-address" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn">保存</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 数据存储
+        let currentUser = JSON.parse(localStorage.getItem('lobster_user') || '{"id":"guest","username":"游客","balance":0}');
+        let lobsters = JSON.parse(localStorage.getItem('lobsters_data') || '[]');
+        let orders = JSON.parse(localStorage.getItem('lobster_orders') || '[]');
+        
+        // 初始化示例数据
+        if (lobsters.length === 0) {
+            lobsters = [
+                {
+                    id: 1,
+                    name: '澳洲龙虾',
+                    spec: 'large',
+                    price: 128,
+                    stock: 15,
+                    origin: '澳大利亚',
+                    description: '新鲜进口，肉质鲜美，个头饱满',
+                    seller: 'system',
+                    sales: 0,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 2,
+                    name: '波士顿龙虾',
+                    spec: 'medium',
+                    price: 88,
+                    stock: 20,
+                    origin: '美国',
+                    description: '深海捕捞，营养丰富，口感细腻',
+                    seller: 'system',
+                    sales: 0,
+                    createdAt: new Date().toISOString()
+                },
+                {
+                    id: 3,
+                    name: '小龙虾',
+                    spec: 'small',
+                    price: 38,
+                    stock: 50,
+                    origin: '江苏盱眙',
+                    description: '鲜活现发，麻辣蒜蓉十三香任选',
+                    seller: 'system',
+                    sales: 0,
+                    createdAt: new Date().toISOString()
+                }
+            ];
+            localStorage.setItem('lobsters_data', JSON.stringify(lobsters));
+        }
+        
+        // 页面切换
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            document.getElementById(page + '-page').classList.remove('hidden');
+            document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (page === 'market') loadMarket();
+            if (page === 'my-lobsters') loadMyLobsters();
+            if (page === 'orders') loadOrders();
+            if (page === 'profile') loadProfile();
+        }
+        
+        // 加载市场
+        function loadMarket() {
+            updateStats();
+            const grid = document.getElementById('lobster-market');
+            
+            const availableLobsters = lobsters.filter(l => l.stock > 0);
+            
+            if (availableLobsters.length === 0) {
+                grid.innerHTML = '<p style="text-align: center; color: #999; padding: 40px; grid-column: 1/-1;">暂无在售龙虾</p>';
+                return;
+            }
+            
+            grid.innerHTML = availableLobsters.map(l => `
+                <div class="lobster-card">
+                    <div class="lobster-image">🦞</div>
+                    <div class="lobster-info">
+                        <div class="lobster-title">${l.name}</div>
+                        <div class="lobster-meta">
+                            <div class="lobster-price">¥${l.price}</div>
+                            <div class="lobster-stock">库存: ${l.stock}</div>
+                        </div>
+                        <div class="lobster-description">${l.description || '暂无描述'}</div>
+                        <div style="margin-bottom: 10px; font-size: 12px; color: #999;">
+                            产地: ${l.origin || '未知'} | 规格: ${getSpecText(l.spec)}
+                        </div>
+                        <button class="btn" onclick="buyLobster(${l.id})">立即购买</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // 获取规格文本
+        function getSpecText(spec) {
+            const map = {
+                'small': '小号',
+                'medium': '中号',
+                'large': '大号',
+                'xlarge': '特大号'
+            };
+            return map[spec] || spec;
+        }
+        
+        // 更新统计
+        function updateStats() {
+            document.getElementById('total-lobsters').textContent = lobsters.filter(l => l.stock > 0).length;
+            document.getElementById('total-orders').textContent = orders.filter(o => o.status === 'completed').length;
+            document.getElementById('total-users').textContent = Math.max(1, new Set(orders.map(o => o.buyer)).size);
+            document.getElementById('username').textContent = currentUser.username;
+            document.getElementById('balance').textContent = currentUser.balance;
+        }
+        
+        // 购买龙虾
+        function buyLobster(id) {
+            const lobster = lobsters.find(l => l.id === id);
+            if (!lobster) return;
+            
+            const quantity = prompt(`购买 ${lobster.name}\n价格: ¥${lobster.price}/只\n库存: ${lobster.stock}只\n\n请输入购买数量:`, '1');
+            
+            if (quantity && !isNaN(quantity) && parseInt(quantity) > 0) {
+                const qty = parseInt(quantity);
+                const total = lobster.price * qty;
+                
+                if (qty > lobster.stock) {
+                    alert('库存不足！');
+                    return;
+                }
+                
+                if (currentUser.balance < total) {
+                    alert(`余额不足！\n需要: ¥${total}\n当前余额: ¥${currentUser.balance}`);
+                    return;
+                }
+                
+                // 创建订单
+                const order = {
+                    id: Date.now(),
+                    lobsterId: id,
+                    lobsterName: lobster.name,
+                    quantity: qty,
+                    totalPrice: total,
+                    buyer: currentUser.id,
+                    seller: lobster.seller,
+                    status: 'completed',
+                    createdAt: new Date().toISOString()
+                };
+                
+                orders.push(order);
+                localStorage.setItem('lobster_orders', JSON.stringify(orders));
+                
+                // 更新库存和销量
+                lobster.stock -= qty;
+                lobster.sales += qty;
+                localStorage.setItem('lobsters_data', JSON.stringify(lobsters));
+                
+                // 扣除余额
+                currentUser.balance -= total;
+                localStorage.setItem('lobster_user', JSON.stringify(currentUser));
+                
+                alert(`购买成功！\n商品: ${lobster.name}\n数量: ${qty}只\n总价: ¥${total}`);
+                loadMarket();
+            }
+        }
+        
+        // 发布龙虾
+        function publishLobster(e) {
+            e.preventDefault();
+            
+            const lobster = {
+                id: Date.now(),
+                name: document.getElementById('lobster-name').value,
+                spec: document.getElementById('lobster-spec').value,
+                price: parseFloat(document.getElementById('lobster-price').value),
+                stock: parseInt(document.getElementById('lobster-stock').value),
+                origin: document.getElementById('lobster-origin').value,
+                description: document.getElementById('lobster-description').value,
+                seller: currentUser.id,
+                sales: 0,
+                createdAt: new Date().toISOString()
+            };
+            
+            lobsters.push(lobster);
+            localStorage.setItem('lobsters_data', JSON.stringify(lobsters));
+            
+            alert('发布成功！');
+            e.target.reset();
+            showPage('my-lobsters');
+            document.querySelectorAll('.nav button')[2].click();
+        }
+        
+        // 加载我的龙虾
+        function loadMyLobsters() {
+            const list = document.getElementById('my-lobsters-list');
+            const myLobsters = lobsters.filter(l => l.seller === currentUser.id);
+            
+            if (myLobsters.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">暂无发布的龙虾</p>';
+                return;
+            }
+            
+            list.innerHTML = myLobsters.map(l => `
+                <div class="order-item">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h3 style="margin-bottom: 5px;">${l.name}</h3>
+                            <p style="color: #666; font-size: 14px;">
+                                价格: ¥${l.price} | 库存: ${l.stock} | 销量: ${l.sales}
+                            </p>
+                        </div>
+                        <span class="badge ${l.stock > 0 ? 'badge-success' : 'badge-danger'}">
+                            ${l.stock > 0 ? '在售' : '售罄'}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // 加载订单
+        function loadOrders() {
+            const list = document.getElementById('orders-list');
+            const myOrders = orders.filter(o => o.buyer === currentUser.id || o.seller === currentUser.id);
+            
+            if (myOrders.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">暂无订单</p>';
+                return;
+            }
+            
+            list.innerHTML = myOrders.reverse().map(o => `
+                <div class="order-item">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h3 style="margin-bottom: 5px;">${o.lobsterName}</h3>
+                            <p style="color: #666; font-size: 14px;">
+                                数量: ${o.quantity}只 | 总价: ¥${o.totalPrice}
+                            </p>
+                            <p style="color: #999; font-size: 12px;">
+                                ${new Date(o.createdAt).toLocaleString('zh-CN')}
+                            </p>
+                        </div>
+                        <span class="badge badge-success">已完成</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // 加载个人中心
+        function loadProfile() {
+            document.getElementById('profile-username').value = currentUser.username;
+            document.getElementById('profile-balance').textContent = currentUser.balance;
+            document.getElementById('profile-phone').value = currentUser.phone || '';
+            document.getElementById('profile-address').value = currentUser.address || '';
+        }
+        
+        // 更新个人资料
+        function updateProfile(e) {
+            e.preventDefault();
+            
+            currentUser.username = document.getElementById('profile-username').value;
+            currentUser.phone = document.getElementById('profile-phone').value;
+            currentUser.address = document.getElementById('profile-address').value;
+            
+            localStorage.setItem('lobster_user', JSON.stringify(currentUser));
+            
+            alert('保存成功！');
+            updateStats();
+        }
+        
+        // 充值
+        function recharge() {
+            const amount = prompt('请输入充值金额:', '100');
+            if (amount && !isNaN(amount) && parseInt(amount) > 0) {
+                currentUser.balance += parseInt(amount);
+                localStorage.setItem('lobster_user', JSON.stringify(currentUser));
+                document.getElementById('profile-balance').textContent = currentUser.balance;
+                updateStats();
+                alert(`充值成功！\n充值金额: ¥${amount}\n当前余额: ¥${currentUser.balance}`);
+            }
+        }
+        
+        // 初始化
+        loadMarket();
+    </script>
+</body>
+</html>
